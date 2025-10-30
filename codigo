@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Votación de Proyectos Escolares</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        h1 { color: #333; text-align: center; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; background: white; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .proyectos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .proyecto-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #fff;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .proyecto-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        .votar-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin-top: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            width: 100%;
+        }
+        .votar-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #microbit-status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            border: 2px solid #ff7f50;
+            background-color: #fffaf0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>¡Vota por tu Proyecto Favorito!</h1>
+    <p>Tienes **un solo voto**. Selecciona el proyecto que más te haya gustado.</p>
+    
+    <div id="microbit-status">Estado de la Micro:bit: **Desconectada**</div>
+
+    <div class="proyectos-grid" id="proyectos">
+        </div>
+</div>
+
+<script>
+    const NUM_PROYECTOS = 80;
+    const proyectosDiv = document.getElementById('proyectos');
+    let votoEmitido = false;
+
+    // Generar dinámicamente las 80 tarjetas de proyecto (Abstracción)
+    for (let i = 1; i <= NUM_PROYECTOS; i++) {
+        const card = document.createElement('div');
+        card.className = 'proyecto-card';
+        card.innerHTML = `
+            <h3>Proyecto ${i}</h3>
+            <p>Descripción breve del proyecto ${i}...</p>
+            <button class="votar-btn" data-proyecto-id="${i}">VOTAR</button>
+        `;
+        proyectosDiv.appendChild(card);
+    }
+
+    // Lógica para la votación (Algoritmos)
+    proyectosDiv.addEventListener('click', (e) => {
+        if (e.target.classList.contains('votar-btn') && !votoEmitido) {
+            const proyectoId = e.target.getAttribute('data-proyecto-id');
+            
+            // Lógica de Votación:
+            alert(`Has votado por el Proyecto ${proyectoId}.`);
+            votoEmitido = true;
+            
+            // Deshabilitar todos los botones después de votar
+            document.querySelectorAll('.votar-btn').forEach(btn => btn.disabled = true);
+            e.target.style.backgroundColor = '#28a745';
+            e.target.textContent = '¡VOTO REGISTRADO!';
+
+            // AQUÍ es donde se debe **conectar** y **enviar la señal** a la Micro:bit
+            enviarVotoAMicrobit(proyectoId);
+
+            // En un escenario real, aquí se haría una llamada a un servidor (backend)
+            // para registrar el voto de forma segura y permanente.
+            // Ejemplo: fetch('/api/votar', { method: 'POST', body: JSON.stringify({ id: proyectoId }) });
+        }
+    });
+
+    // Función simulada para la Micro:bit (Computación Física)
+    function enviarVotoAMicrobit(id) {
+        const statusDiv = document.getElementById('microbit-status');
+        statusDiv.textContent = `Micro:bit: Enviando confirmación de voto para Proyecto ${id}...`;
+
+        // En un proyecto real, se usaría Web Bluetooth o Web Serial API para
+        // comunicarse directamente con un programa en la Micro:bit.
+        // La Micro:bit podría:
+        // 1. Mostrar un icono de 'Corazón' o 'Check' al recibir el ID.
+        // 2. Emitir una señal de radio/bluetooth para una Micro:bit central de conteo.
+
+        setTimeout(() => {
+            statusDiv.textContent = `Micro:bit: ¡Confirmación enviada! El voto se registró.`;
+            statusDiv.style.borderColor = '#28a745';
+        }, 2000);
+    }
+</script>
+</body>
+</html>
